@@ -2,6 +2,11 @@
 
 How to update: https://inboxflare.remiel.in/guide#update
 
+## 0.2.0
+
+- AI help works with OpenAI, Google Gemini, OpenRouter and any OpenAI-compatible service, as well as Claude. A key you saved before keeps working
+- The open source badge in Settings
+
 ## 0.1.0
 
 The first public version.

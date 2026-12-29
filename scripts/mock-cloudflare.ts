@@ -1,4 +1,4 @@
-// A stand-in for the parts of Cloudflare's and Anthropic's APIs that Inboxflare calls, so tests and the demo never touch a real account.
+// A stand-in for the parts of Cloudflare's and the AI services' APIs that Inboxflare calls, so tests and the demo never touch a real account.
 import { createServer } from "node:http";
 
 type Rule = { id: string; name?: string; enabled: boolean; priority?: number; matchers: { type: string; field?: string; value?: string }[]; actions: { type: string; value?: string[] }[] };
@@ -37,10 +37,14 @@ export function mockCloudflare(port: number) {
     if (url.pathname.startsWith("/v1/")) {
       const answer = (status: number, data: unknown) => (res.writeHead(status, { "Content-Type": "application/json" }), res.end(JSON.stringify(data)));
       if (req.headers.authorization !== `Bearer ${AI_KEY}`) return answer(401, { type: "error", error: { type: "authentication_error", message: "invalid key" } });
+      if (url.pathname === "/v1/models") return answer(200, { data: ["gpt-example", "models/gemini-example", "text-embedding-example", "broken-example"].map((id) => ({ id })) });
       if (req.method === "GET") return answer(200, { type: "model", id: url.pathname.split("/").at(-1) });
       state.asked.push(body);
-      const draft = body.system.startsWith("You write");
+      if (body.model === "broken-example") return answer(404, { error: { message: "This is not a chat model" } });
+      const chat = url.pathname === "/v1/chat/completions";
+      const draft = (chat ? body.messages[0].content : body.system).startsWith("You write");
       const text = draft ? "Hi Priya,\n\nThe 21st works for us. We will be there at [time] and finish before you open.\n\nMaya" : "Priya's landlord approved the brass letters, and the signed quote is attached. She asks whether fitting on the 21st works, before the café opens at 8.";
+      if (chat) return answer(200, { choices: [{ message: { role: "assistant", content: `<think>Let me see</think>\n${text}` }, finish_reason: "stop" }] });
       return answer(200, { id: "msg_1", type: "message", role: "assistant", model: body.model, content: [{ type: "text", text }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } });
     }
     if (req.headers.authorization !== `Bearer ${TOKEN}`) return send("Invalid API token", 403);

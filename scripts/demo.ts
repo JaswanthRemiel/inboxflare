@@ -13,7 +13,7 @@ const must = async (r: Promise<{ status: number; data: any }>) => {
   return data;
 };
 await app.setUp("Maya Okafor", "maya", password);
-await must(app.call("PUT", "/settings/ai", { key: AI_KEY }));
+await must(app.call("PUT", "/settings/ai", { service: "anthropic", key: AI_KEY }));
 const add = (local: string, mode = "inbox", forwardTo?: string) => must(app.call("POST", "/addresses", { zoneId: "z1", local, mode, forwardTo }));
 await add("hello");
 await add("orders", "both", "maya.okafor@gmail.com");

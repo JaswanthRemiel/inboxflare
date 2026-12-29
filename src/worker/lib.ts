@@ -7,6 +7,16 @@ export const MODES: Mode[] = ["inbox", "forward", "both", "paused"];
 /** The accent colours the owner can choose from. Their values are in styles.css. */
 export const COLOURS = ["blue", "green", "teal", "purple", "pink", "red", "graphite"];
 
+/** Services that can write summaries and drafts. All but Anthropic speak OpenAI's chat format, so one piece of code serves them. */
+export const SERVICES = {
+  anthropic: { name: "Claude, by Anthropic", company: "Anthropic", url: "", keys: "https://platform.claude.com/settings/keys", rules: "Anthropic keeps it for up to 30 days." },
+  openai: { name: "OpenAI", company: "OpenAI", url: "https://api.openai.com/v1", keys: "https://platform.openai.com/api-keys", rules: "OpenAI usually keeps it for up to 30 days." },
+  google: { name: "Google Gemini", company: "Google", url: "https://generativelanguage.googleapis.com/v1beta/openai", keys: "https://aistudio.google.com/apikey", rules: "With a free key, people at Google may read it and use it to improve their products. With a paid one they don't use it for that." },
+  openrouter: { name: "OpenRouter", company: "OpenRouter", url: "https://openrouter.ai/api/v1", keys: "https://openrouter.ai/settings/keys", rules: "OpenRouter passes it to a company that runs the model you choose. Both have their own rules for keeping it." },
+  other: { name: "Another service", company: "the service you enter", url: "", keys: "", rules: "How long it is kept depends on that service." },
+};
+export type Service = keyof typeof SERVICES;
+
 export const isEmail = (s: string) => s.length <= 254 && /^[^\s@<>()",;:\\]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(s);
 /** The part before the @ of an address we create. '*' is the catch-all. */
 export const isLocalPart = (s: string) => s === "*" || (s.length <= 64 && /^[a-z0-9]([a-z0-9._-]*[a-z0-9])?$/.test(s));

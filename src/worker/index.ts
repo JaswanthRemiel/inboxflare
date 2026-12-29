@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { addresses } from "./addresses.ts";
-import { ai } from "./ai.ts";
+import { ai, credit, getAi } from "./ai.ts";
 import { type App, checkNewPassword, checkUsername, fail, fits, hashPassword, hashToken, limitLogins, login, logout, requireUser, same, startSession } from "./auth.ts";
 import { mail } from "./mail.ts";
 import { notify } from "./push.ts";
@@ -94,13 +94,13 @@ app.post("/logout", async (c) => {
 });
 
 app.get("/me", async (c) => {
-  const [vapid, onboarding, cloudflare, claude] = await Promise.all([
+  const [vapid, onboarding, cloudflare, helper] = await Promise.all([
     c.env.DB.prepare("SELECT value FROM settings WHERE key = 'vapid'").first<string>("value"),
     c.env.DB.prepare("SELECT 1 FROM settings WHERE key = 'onboarding'").first(),
     getSecret(c.env, "cloudflare"),
-    getSecret(c.env, "ai"),
+    getAi(c.env),
   ]);
-  return c.json({ ...c.get("user"), pushKey: vapid ? JSON.parse(vapid).publicKey : null, onboarding: !!onboarding, cloudflare: !!cloudflare, ai: !!claude });
+  return c.json({ ...c.get("user"), pushKey: vapid ? JSON.parse(vapid).publicKey : null, onboarding: !!onboarding, cloudflare: !!cloudflare, ai: helper && credit(helper) });
 });
 
 app.patch("/me", async (c) => {

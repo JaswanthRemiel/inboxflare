@@ -76,7 +76,8 @@ Never used Cloudflare? Follow the [setup guide](https://inboxflare.remiel.in/gui
 
 **AI, if you want it**
 
-- Summaries and reply drafts by Claude, with your own Anthropic API key. Off until you add one, and it runs only when someone presses the button
+- Summaries and reply drafts by Claude, OpenAI, Google Gemini, a model on OpenRouter, or any service with an OpenAI-compatible API
+- You bring your own key. It is off until you add one, and runs only when someone presses the button
 
 ## What it doesn't do
 
@@ -99,7 +100,7 @@ Inboxflare is free, with no paid version. You pay Cloudflare for what you use:
 
 Without Workers Paid, sending to an address you have not verified fails and Inboxflare tells you so. Prices were checked on 30 December 2026 on Cloudflare's pages for [email](https://developers.cloudflare.com/email-service/platform/pricing/), [storage](https://developers.cloudflare.com/r2/pricing/) and [Workers](https://developers.cloudflare.com/workers/platform/pricing/).
 
-AI help is billed by Anthropic to your own account. It uses Claude Opus 5.6.
+AI help is billed to you by the service you choose. With Anthropic it uses Claude Opus 5.6. With the others you pick the model.
 
 ## Try it on your computer
 
@@ -182,14 +183,14 @@ These live in `wrangler.jsonc`, except the setup key, which is a secret.
 | `SETUP_KEY` | Secret, at least 12 characters. Claims the inbox, encrypts the keys saved in the app, and signs the owner in if they forget their password |
 | `WORKER_NAME` | Must be the same as `name`. Routing rules at Cloudflare point to it |
 | `CF_API` | Address of Cloudflare's API. The tests and the demo replace it |
-| `AI_API` | Address of the Anthropic API. Empty means Anthropic's own |
+| `AI_API` | Sends all AI requests to this address instead. Empty in normal use; the tests and the demo set it |
 | `DB`, `MAIL`, `EMAIL`, `LOGIN_LIMIT` | The D1 database, the R2 bucket, sending, and the limit on sign-in attempts |
 
 ## Your data
 
 Mail lives in your own D1 database and R2 bucket. The original of every message is kept, and you can download it from the message. A notification contains the sender, the subject and the start of the message, encrypted for your device, and passes through Apple, Google, Mozilla or Microsoft.
 
-With AI help on, asking for a summary or a draft sends the text of that conversation to Anthropic, which keeps it for up to 30 days. Attached files are not sent, and nothing is sent until someone asks.
+With AI help on, asking for a summary or a draft sends the text of that conversation to the service the owner chose. Each has its own rules for keeping it, and the app says which before you turn it on. With a free Google key, [people at Google may read it](https://ai.google.dev/gemini-api/terms). Attached files are not sent, and nothing is sent until someone asks.
 
 ## How it works
 

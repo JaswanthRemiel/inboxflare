@@ -7,7 +7,7 @@ import { isLocalPart, leastUsed } from "../worker/lib.ts";
 import { DomainNotices } from "./Addresses.tsx";
 import { api, client, refreshAddresses, useAddresses, useDomains, useMe, useSite, useTeam } from "./api.ts";
 import { FOLDERS } from "./App.tsx";
-import { IconChoice, NEEDS, refresh, ShareLink, Swatches, TOKEN_PAGE, useSaveBrand } from "./Owner.tsx";
+import { IconChoice, NEEDS, refresh, ShareLink, Swatches, TOKEN_PAGE, useAiForm, useSaveBrand } from "./Owner.tsx";
 import { setTheme, useTheme } from "./theme.ts";
 import { domainOf, icon, localOf, Mark, Problem, small } from "./ui.tsx";
 
@@ -336,10 +336,10 @@ function PeopleStep({ next, close }: StepProps) {
 
 function AiStep({ next, close }: StepProps) {
   const { ai } = useMe().data!;
-  const turnOn = useMutation({ mutationFn: (form: FormData) => api("PUT", "/settings/ai", { key: form.get("key") }).then(() => refresh("me")), onSuccess: next });
+  const { fields, save, go, rules } = useAiForm(next);
   return (
-    <Frame title="Want help with long emails?" lede="Claude can sum up a conversation or draft a reply. You use your own Anthropic key and pay Anthropic for what you use." at={6} back="/setup/people" close={close}
-      go={ai ? "Continue" : turnOn.isPending ? "Checking" : "Turn on"} busy={turnOn.isPending} submit={(form) => (ai ? next() : turnOn.mutate(form))} skip={ai ? undefined : { label: "Not now", go: next }}
+    <Frame title="Want help with long emails?" lede="AI can sum up a conversation or draft a reply. You choose the service, use your own key, and pay them for what you use." at={6} back="/setup/people" close={close}
+      go={ai ? "Continue" : go} busy={save.isPending} submit={(form) => (ai ? next() : save.mutate(form))} skip={ai ? undefined : { label: "Not now", go: next }}
       preview={
         <>
           <p className="caption">Example</p>
@@ -353,14 +353,7 @@ function AiStep({ next, close }: StepProps) {
         </>
       }>
       <div className="stack">
-        {ai ? <Done title="On" text="Turn it off in Settings" /> : (
-          <>
-            <label>Anthropic API key<input name="key" type="password" autoComplete="off" required /><small>Kept encrypted and never shown again</small></label>
-            <Problem error={turnOn.error} />
-            <div><a className="link with-icon" href="https://platform.claude.com/settings/keys" target="_blank" rel="noreferrer">Create a key at Anthropic <ExternalLink {...small} /></a></div>
-          </>
-        )}
-        <fieldset><legend>What gets sent</legend><p>Only the conversation you ask about, and only when you ask. Attached files are not sent. Anthropic keeps the text for up to 30 days.</p></fieldset>
+        {ai ? <Done title={`On, with ${ai.by}`} text="Change it in Settings" /> : <>{fields}<fieldset><legend>What gets sent</legend><p>{rules}</p></fieldset></>}
       </div>
     </Frame>
   );
@@ -382,7 +375,7 @@ function Ready() {
     ["addresses", "Addresses", here.length ? list(here.map((a) => a.email)) : "None yet", here.length > 0],
     ["look", "Name and look", `${brand.name}, ${brand.colour}`, true],
     ["people", "People", others.length ? names.format(others.map((m) => (m.waiting ? `${m.name} (not signed in yet)` : m.name))) : "Only you", others.length > 0],
-    ["ai", "AI help", me.ai ? "On" : "Off", me.ai],
+    ["ai", "AI help", me.ai ? `On, with ${me.ai.by}` : "Off", !!me.ai],
   ];
   return (
     <Frame title={here.length ? "Your mail is ready" : "One thing is missing"} lede={here.length ? "New mail to your addresses arrives here. Older mail stays where it was." : "No mail arrives here until you choose an address. You can do that now or later."}

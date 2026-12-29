@@ -249,7 +249,7 @@ function Reader({ id, glance, back, newer, older }: { id: string; glance: boolea
             {ai && !summary.data && <button type="button" className="link" disabled={summary.isPending} onClick={() => summary.mutate()}>{summary.isPending ? "Reading" : "Summarise"}</button>}
           </p>
           <Problem error={summary.error} />
-          {summary.data && <section className="summary" aria-label="Summary by Claude"><p>{summary.data.text}</p><small>Written by Claude. Check anything important.</small></section>}
+          {summary.data && <section className="summary" aria-label={`Summary by ${ai?.by}`}><p>{summary.data.text}</p><small>Written by {ai?.by}. Check anything important.</small></section>}
           {thread.messages.map((m, i) => <Letter key={m.id} message={m} mine={thread.address} thread={thread.id} open={i === thread.messages.length - 1} />)}
         </article>
       </div>
@@ -289,7 +289,7 @@ function QuickReply({ draft, id, name }: { draft: Draft; id: string; name: strin
       localStorage.setItem(key, written);
       return written;
     },
-    onSuccess: (written) => { setText(written); toast({ text: "Draft by Claude. Read it before you send", undo: () => write(text) }); },
+    onSuccess: (written) => { setText(written); toast({ text: `Draft by ${ai?.by}. Read it before you send`, undo: () => write(text) }); },
   });
   const busy = send.isPending || draftIt.isPending;
   const submit = (e: { preventDefault: () => void }) => (e.preventDefault(), (text.trim() || files.length) && !busy && send.mutate());
@@ -309,7 +309,7 @@ function QuickReply({ draft, id, name }: { draft: Draft; id: string; name: strin
           onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit(e); if (e.key === "Escape") e.currentTarget.blur(); }}
         />
         <input ref={picker} type="file" multiple hidden onChange={(e) => { setFiles([...files, ...(e.target.files ?? [])]); e.target.value = ""; }} />
-        {ai && <IconButton label={draftIt.isPending ? "Claude is writing" : "Write a reply with Claude. Type a few words first to steer it"} aria-busy={draftIt.isPending} disabled={busy} onClick={() => draftIt.mutate()}><PenLine {...icon} /></IconButton>}
+        {ai && <IconButton label={draftIt.isPending ? `${ai.by} is writing` : `Write a reply with ${ai.by}. Type a few words first to steer it`} aria-busy={draftIt.isPending} disabled={busy} onClick={() => draftIt.mutate()}><PenLine {...icon} /></IconButton>}
         <IconButton label="Attach files" onClick={() => picker.current?.click()}><Paperclip {...icon} /></IconButton>
         <IconButton label="Write in a larger window" onClick={enlarge}><Maximize2 {...icon} size={16} /></IconButton>
         <button className="button primary" disabled={busy || !(text.trim() || files.length)}>{send.isPending ? "Sending" : "Send"}</button>

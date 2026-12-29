@@ -1,7 +1,7 @@
 // Settings only the owner sees: people, look, and the keys the app works with.
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, type ReactNode, useRef, useState } from "react";
-import { COLOURS } from "../worker/lib.ts";
+import { COLOURS, SERVICES, type Service } from "../worker/lib.ts";
 import { api, client, type Member, refreshAddresses, useAddresses, useSite, useTeam } from "./api.ts";
 import { Mark, Problem, useToast } from "./ui.tsx";
 
@@ -176,19 +176,59 @@ export const ConnectCloudflare = () => (
   </KeyForm>
 );
 
-export function ConnectAi({ on }: { on: boolean }) {
+/** Choosing an AI service takes two rounds: the key first, then one of the models that key can use. Claude needs only the key. */
+export function useAiForm(done: () => void) {
+  const [service, setService] = useState<Service>("anthropic");
+  const [models, setModels] = useState<string[] | null>(null);
+  const asksModel = service !== "anthropic" && !models;
+  const save = useMutation({
+    mutationFn: async (form: FormData) => {
+      const typed = Object.fromEntries(form);
+      if (asksModel) return setModels((await api<{ models: string[] }>("POST", "/settings/ai/models", typed)).models);
+      await api("PUT", "/settings/ai", typed);
+      await refresh("me");
+      done();
+    },
+  });
+  const { keys, company, rules } = SERVICES[service];
+  const again = () => (setModels(null), save.reset());
+  return {
+    save, go: save.isPending ? "Checking" : asksModel ? "Choose a model" : "Turn on",
+    rules: `Only the conversation someone asks about goes to ${company}, and only when they ask. Attached files are not sent. ${rules}`,
+    fields: (
+      <>
+        <label>Service<select name="service" value={service} onChange={(e) => (setService(e.target.value as Service), again())}>{Object.entries(SERVICES).map(([id, s]) => <option key={id} value={id}>{s.name}</option>)}</select></label>
+        {service === "other" && <label>Address<input name="url" type="url" placeholder="https://api.example.com/v1" autoComplete="off" required onChange={again} /><small>Any service that offers an OpenAI-compatible API</small></label>}
+        <label key={service}>API key<input name="key" type="password" autoComplete="off" required onChange={again} /><small>Stored encrypted. It is never shown again{keys && <>. <a className="link" href={keys} target="_blank" rel="noreferrer">Create a key</a></>}</small></label>
+        {models && (
+          <label>Model
+            {models.length ? <select name="model" required autoFocus defaultValue=""><option value="" disabled>Choose one</option>{models.map((m) => <option key={m}>{m}</option>)}</select> : <input name="model" autoComplete="off" required autoFocus />}
+            <small>{models.length ? "" : "This service has no list, so type the model's name. "}Turning it on sends one short test, which costs next to nothing</small>
+          </label>
+        )}
+        <Problem error={save.error} />
+      </>
+    ),
+  };
+}
+
+export function ConnectAi({ ai }: { ai: { by: string; company: string } | null }) {
+  const toast = useToast();
   const off = useMutation({ mutationFn: () => api("DELETE", "/settings/ai"), onSuccess: () => refresh("me") });
-  if (on)
+  const { fields, save, go, rules } = useAiForm(() => toast({ text: "AI help is on" }));
+  if (ai)
     return (
       <div>
-        <p>On for everyone here. Open an email and choose Summarise, or the pen beside the reply box.</p>
+        <p>On for everyone here, with {ai.by}{ai.by !== "Claude" && ` at ${ai.company}`}. Open an email and choose Summarise, or the pen beside the reply box.</p>
         <div className="actions"><button type="button" className="button" disabled={off.isPending} onClick={() => off.mutate()}>Turn off and forget the key</button></div>
         <Problem error={off.error} />
       </div>
     );
   return (
-    <KeyForm label="Anthropic API key" button="Turn on" send={(key) => api("PUT", "/settings/ai", { key })}>
-      <p>When someone asks for a summary or a draft, that conversation's text goes to Anthropic, which keeps it for up to 30 days. Attached files are not sent. <a className="link" href="https://platform.claude.com/settings/keys" target="_blank" rel="noreferrer">Create a key</a></p>
-    </KeyForm>
+    <form className="stack" onSubmit={(e) => (e.preventDefault(), save.mutate(new FormData(e.currentTarget)))}>
+      {fields}
+      <p>{rules}</p>
+      <div><button className="button primary" disabled={save.isPending}>{go}</button></div>
+    </form>
   );
 }

@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { checkKey } from "./ai.ts";
+import { checkAi, listModels, readAi } from "./ai.ts";
 import { type App, fail, requireOwner } from "./auth.ts";
 import { checkToken } from "./cloudflare.ts";
 import { COLOURS } from "./lib.ts";
@@ -57,12 +57,12 @@ settings.put("/cloudflare", async (c) => {
 });
 
 settings.put("/ai", async (c) => {
-  const key = String((await c.req.json<{ key?: string }>()).key ?? "").trim();
-  if (!key) throw fail(400, "Paste the key");
-  await checkKey(c.env, key);
-  await putSecret(c.env, "ai", key);
+  const ai = readAi(await c.req.json());
+  await checkAi(c.env, ai);
+  await putSecret(c.env, "ai", JSON.stringify(ai));
   return c.body(null, 204);
 });
+settings.post("/ai/models", async (c) => c.json({ models: await listModels(c.env, readAi(await c.req.json())) }));
 settings.delete("/ai", async (c) => {
   await dropSecret(c.env, "ai");
   return c.body(null, 204);

@@ -68,7 +68,7 @@ test("knowing an id does not open someone else's mail", async () => {
   const [message] = full.messages;
   const file = message.files[0].id;
   assert.equal(await get(app, `/files/${file}`), "secret");
-  const saved = await app.call("PUT", "/settings/ai", { key: AI_KEY });
+  const saved = await app.call("PUT", "/settings/ai", { service: "anthropic", key: AI_KEY });
   assert.equal(saved.status, 204, JSON.stringify(saved.data) + app.log().slice(-1500));
   const asked = app.api.asked.length;
   for (const [method, path, body] of [
@@ -114,7 +114,7 @@ test("only the owner manages addresses, people and settings", async () => {
     ["GET", "/addresses/domains"], ["GET", "/addresses/destinations"], ["POST", "/addresses", { zoneId: "z1", local: "mine" }], ["PATCH", `/addresses/${ids.hello}`, { mode: "inbox", people: [ids.Ines] }],
     ["DELETE", `/addresses/${ids.hello}`], ["POST", `/addresses/${ids.hello}/repair`], ["POST", "/addresses/domains/z1/receiving"],
     ["GET", "/team"], ["POST", "/team", { name: "Eve", username: "eve" }], ["POST", `/team/${ids.Sam}/link`], ["DELETE", `/team/${ids.Sam}`],
-    ["PUT", "/settings/brand", new FormData()], ["PUT", "/settings/cloudflare", { token: "x" }], ["PUT", "/settings/ai", { key: "x" }], ["DELETE", "/settings/ai"],
+    ["PUT", "/settings/brand", new FormData()], ["PUT", "/settings/cloudflare", { token: "x" }], ["PUT", "/settings/ai", { key: "x" }], ["DELETE", "/settings/ai"], ["POST", "/settings/ai/models", { service: "openai", key: "x" }],
   ] as const) assert.equal((await ines.call(method, path, body)).status, 403, `${method} ${path}`);
 });
 
@@ -167,7 +167,7 @@ test("removing a person or an address leaves the mail with the owner", async () 
 });
 
 test("AI help reads the conversation only when asked, with the owner's key", async () => {
-  assert.equal((await app.call("PUT", "/settings/ai", { key: "wrong" })).status, 400);
+  assert.equal((await app.call("PUT", "/settings/ai", { service: "anthropic", key: "wrong" })).status, 400);
   const [thread] = (await get(app, `/threads?address=jobs@${D}`)).threads;
   const { data } = await app.call("POST", `/threads/${thread.id}/draft`, { note: "Say yes" });
   assert.match(data.text, /^Hi Priya/);
@@ -175,6 +175,26 @@ test("AI help reads the conversation only when asked, with the owner's key", asy
   assert.match(asked.messages[0].content, /About Shared application[\s\S]*Say yes/);
   assert.equal((await app.call("DELETE", "/settings/ai")).status, 204);
   assert.equal((await app.call("POST", `/threads/${thread.id}/draft`, {})).status, 409);
+});
+
+test("another AI service works with its own key and model", async () => {
+  const post = (path: string, body: object) => app.call("POST", path, body);
+  const openai = { service: "openai", key: AI_KEY };
+  assert.equal((await post("/settings/ai/models", { ...openai, key: "wrong" })).status, 502);
+  assert.deepEqual((await post("/settings/ai/models", openai)).data.models, ["broken-example", "gemini-example", "gpt-example"]);
+  assert.equal((await app.call("PUT", "/settings/ai", openai)).status, 400); // no model
+  const refused = await app.call("PUT", "/settings/ai", { ...openai, model: "broken-example" });
+  assert.match(refused.data.error, /not a chat model/);
+  for (const url of ["http://ai.example/v1", "nonsense", ""]) assert.equal((await app.call("PUT", "/settings/ai", { ...openai, service: "other", url, model: "m" })).status, 400, url);
+  assert.equal((await get(app, "/me")).ai, null);
+
+  assert.equal((await app.call("PUT", "/settings/ai", { ...openai, service: "other", url: "https://ai.example/v1/chat/completions", model: "gpt-example" })).status, 204);
+  assert.deepEqual((await get(app, "/me")).ai, { by: "gpt-example", company: "ai.example" });
+  const [thread] = (await get(app, `/threads?address=jobs@${D}`)).threads;
+  const { data } = await post(`/threads/${thread.id}/draft`, { note: "Say yes" });
+  assert.match(data.text, /^Hi Priya/); // without the model's thinking
+  assert.match(app.api.asked.at(-1).messages[1].content, /Say yes/);
+  assert.equal((await app.call("DELETE", "/settings/ai")).status, 204);
 });
 
 test("your name, colour and icon replace Inboxflare's", async () => {

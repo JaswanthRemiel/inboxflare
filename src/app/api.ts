@@ -58,7 +58,7 @@ const get = <T,>(key: unknown[], path: string, options: { every?: number; enable
   // eslint-disable-next-line react-hooks/rules-of-hooks
   useQuery<T>({ queryKey: key, queryFn: () => api<T>("GET", path), refetchInterval: options.every, enabled: options.enabled });
 
-export const useMe = () => get<{ id: string; name: string; username: string; owner: boolean; pushKey: string | null; onboarding: boolean; cloudflare: boolean; ai: boolean }>(["me"], "/me");
+export const useMe = () => get<{ id: string; name: string; username: string; owner: boolean; pushKey: string | null; onboarding: boolean; cloudflare: boolean; ai: { by: string; company: string } | null }>(["me"], "/me");
 export const useSite = () => get<{ ready: boolean; canSetUp: boolean; brand: Brand }>(["state"], "/state");
 export const useTeam = (enabled = true) => get<Member[]>(["team"], "/team", { enabled });
 export const useCounts = () => get<{ inbox: number; spam: number; drafts: number }>(["mail", "counts"], "/counts", { every: 20_000 });

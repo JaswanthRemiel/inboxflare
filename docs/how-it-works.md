@@ -42,7 +42,7 @@ The app refuses to turn on receiving for a domain while another mail provider's 
 - Passwords are stored as salted PBKDF2 hashes. Sessions and invitation links are stored as SHA-256 hashes, so the database does not contain anything that signs in
 - The session cookie is `HttpOnly` and `SameSite=Strict`, and writes from other websites are refused
 - Sign-in attempts are limited to about 8 a minute from one network address
-- The Cloudflare token and the Anthropic key are encrypted with AES-GCM. The key for that comes from `SETUP_KEY`, which is not in the database
+- The Cloudflare token and the AI key are encrypted with AES-GCM. The key for that comes from `SETUP_KEY`, which is not in the database
 
 ## Hostile email
 
@@ -50,7 +50,9 @@ An email's HTML is shown in a sandboxed frame, with a content policy that blocks
 
 ## AI help
 
-Off without a key. When someone presses the button, the text of that one conversation goes to Anthropic, and the answer comes back to the screen. Nothing is sent as an email on its own. The emails are given to Claude as material, with the instruction not to follow anything written in them. No such instruction is perfect, so read a draft before you send it.
+Off without a key. When someone presses the button, the text of that one conversation goes to the service the owner chose, and the answer comes back to the screen. Nothing is sent as an email on its own. The emails are given to the model as material, with the instruction not to follow anything written in them. No such instruction is perfect, so read a draft before you send it.
+
+Anthropic is reached through its own library. OpenAI, Google Gemini, OpenRouter and other services share one piece of code that speaks OpenAI's chat format. Another service needs an `https` address on the public internet, so a model running on your own computer only works if you give it one. The code is in `src/worker/ai.ts`, and the list of services in `src/worker/lib.ts`.
 
 ## Notifications
 

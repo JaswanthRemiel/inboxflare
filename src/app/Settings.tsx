@@ -79,8 +79,8 @@ export function Settings() {
             <Look />
           </section>
           <section className="setting">
-            <div><h2>AI help</h2><p>Summaries and reply drafts by Claude, paid with your own Anthropic key. Off until you add one.</p></div>
-            <ConnectAi on={me.ai} />
+            <div><h2>AI help</h2><p>Summaries and reply drafts by Claude, OpenAI, Gemini or another service, paid with your own key. Off until you add one.</p></div>
+            <ConnectAi ai={me.ai} />
           </section>
           <section className="setting">
             <div><h2>Setup</h2><p>Go through the setup screens again. Nothing changes until you change it.</p></div>
