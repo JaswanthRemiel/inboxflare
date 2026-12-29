@@ -1,0 +1,59 @@
+{
+  "name": "inboxflare",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "Email for your own domains, running in your own Cloudflare account",
+  "homepage": "https://inboxflare.remiel.in",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JaswanthRemiel/inboxflare.git"
+  },
+  "bugs": "https://github.com/JaswanthRemiel/inboxflare/issues",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "npm run build && npm run db:local && (vite build --watch & wrangler dev)",
+    "build": "vite build",
+    "db:local": "CI=1 wrangler d1 migrations apply DB --local",
+    "types": "wrangler types --env-file .dev.vars.example --strict-vars=false",
+    "typecheck": "npm run types && tsc -p tsconfig.worker.json && tsc",
+    "test": "node --test 'test/*.test.ts'",
+    "demo": "node scripts/demo.ts",
+    "deploy": "npm run build && wrangler deploy && CI=1 wrangler d1 migrations apply DB --remote"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@tanstack/react-query": "^5.109.0",
+    "hono": "^5.0.6",
+    "lucide-react": "^1.96.0",
+    "postal-mime": "^4.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "wouter": "^3.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "SETUP_KEY": {
+        "description": "A long key you make up, at least 12 characters. Keep it: you type it once to claim your inbox, it encrypts the keys you save in the app, and it gets you in if you forget your password."
+      },
+      "DB": {
+        "description": "Your mail list, people and settings"
+      },
+      "MAIL": {
+        "description": "Original messages and attached files"
+      }
+    }
+  }
+}

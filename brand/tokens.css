@@ -1,0 +1,13 @@
+:root {
+  --flare: #d81e4a;
+  --flare-deep: #a81238;
+  --flare-dark: #ff6b8a;
+  --ink: #1d1d1f;
+  --night: #1c1c1e;
+  --grey: #6e6e73;
+  --edge: #d2d2d7;
+  --mist: #f5f5f7;
+  --white: #ffffff;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+}

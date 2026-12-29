@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask for help
+    url: https://github.com/JaswanthRemiel/inboxflare/discussions/categories/q-a
+    about: Stuck while setting up, or not sure whether it is a bug? Ask here.
+  - name: Setup guide
+    url: https://inboxflare.remiel.in/guide
+    about: Every step from a new Cloudflare account to your first email.
+  - name: Report a security problem
+    url: https://github.com/JaswanthRemiel/inboxflare/security/advisories/new
+    about: Please report these privately, not in a public issue.

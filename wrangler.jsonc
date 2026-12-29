@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "inboxflare",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "binding": "ASSETS", "directory": "dist", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  // No ids: Cloudflare creates the database and the bucket on the first deploy.
+  "d1_databases": [{ "binding": "DB", "database_name": "inboxflare" }],
+  "r2_buckets": [{ "binding": "MAIL", "bucket_name": "inboxflare-mail" }],
+  "send_email": [{ "name": "EMAIL" }],
+  "ratelimits": [{ "name": "LOGIN_LIMIT", "namespace_id": "7301", "simple": { "limit": 8, "period": 60 } }],
+  "vars": {
+    // Must match "name" above: routing rules point at this Worker.
+    "WORKER_NAME": "inboxflare",
+    "CF_API": "https://api.cloudflare.com/client/v4",
+    "AI_API": "" // empty means Anthropic's own address
+  },
+  "observability": { "enabled": true }
+}
