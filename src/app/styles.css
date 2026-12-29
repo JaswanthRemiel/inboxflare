@@ -314,7 +314,10 @@ details[open] > summary { margin-bottom: 14px; }
 .steps { display: grid; gap: 8px; padding-left: 20px; }
 .keys { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 16px; }
 .keys div { display: flex; align-items: center; gap: 10px; }
-.colophon { margin-top: 20px; color: var(--mute); font-size: 12px; }
+.colophon { display: grid; justify-items: start; gap: 12px; margin-top: 24px; color: var(--mute); font-size: 12px; }
+/* The badge as a mask, so it takes the text colour in light and dark. */
+.remworks { width: 161px; height: 56px; }
+.remworks::before { content: ""; display: block; height: 100%; background: var(--ink); mask: url("../../brand/svg/open-source-by-remworks-light.svg") center / contain no-repeat; }
 .door { display: grid; place-items: center; align-content: center; gap: 16px; min-height: 100dvh; padding: 24px; background: var(--side); }
 .door form { display: grid; gap: 18px; width: 100%; max-width: 360px; padding: 28px; border-radius: 14px; background: var(--sheet); box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.14), 0 10px 30px rgb(0 0 0 / 0.08); }
 .door .brand { margin: 0; padding: 0; }

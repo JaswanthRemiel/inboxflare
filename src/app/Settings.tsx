@@ -102,7 +102,10 @@ export function Settings() {
         <div><h2>This device</h2></div>
         <div><button type="button" className="button" disabled={signOut.isPending} onClick={() => signOut.mutate()}>Sign out</button><Problem error={signOut.error} /></div>
       </section>
-      <p className="colophon">Inboxflare is free software under the AGPL-3.0 license, by Remworks. It is not affiliated with Cloudflare.</p>
+      <footer className="colophon">
+        <a className="remworks" href="https://github.com/JaswanthRemiel/inboxflare" target="_blank" rel="noopener" aria-label="Open source software by Remworks. See the source code" />
+        <p>Inboxflare is free software under the AGPL-3.0 license. It is not affiliated with Cloudflare.</p>
+      </footer>
     </div></main>
   );
 }
